@@ -16,7 +16,7 @@ La adaptación debe conservar el *look-and-feel* existente:
 - Tipografías `Newsreader` y `Figtree`.
 - Botones, bordes, tarjetas y espacios actuales.
 - El carrusel horizontal de padecimientos en pantallas estrechas.
-- La cuadrícula en pantallas suficientemente amplias.
+- La cuadrícula de padecimientos en pantallas suficientemente amplias.
 - Las proporciones originales de las fotografías.
 - El desplazamiento vertical normal en pantallas bajas.
 
