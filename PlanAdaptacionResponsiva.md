@@ -10,37 +10,44 @@ Adaptar gradualmente [clinica-dolor-jalisco.html](/C:/Dev/clinica-dolor-jalisco/
 - Laptops.
 - Computadoras de escritorio.
 
-La adaptación debe conservar el *look-and-feel* existente:
+La adaptación debe aprovechar el ancho disponible de cada pantalla y conservar el *look-and-feel* existente:
 
 - Colores azul acero, blanco, gris claro y dorado.
 - Tipografías `Newsreader` y `Figtree`.
 - Botones, bordes, tarjetas y espacios actuales.
 - El carrusel horizontal de padecimientos en pantallas estrechas.
 - La cuadrícula de padecimientos en pantallas suficientemente amplias.
-- Las proporciones originales de las fotografías.
+- Las proporciones originales de las fotografías, sin estirarlas.
 - El desplazamiento vertical normal en pantallas bajas.
 
 El celular vertical normal es la referencia visual que debe conservarse.
 
 ## Filosofía general
 
-La adaptación debe basarse en cuatro decisiones:
+La adaptación debe basarse en cinco decisiones:
 
-1. **El ancho decide la composición.**
+1. **Aprovechar el ancho disponible.**
    - Una columna en móvil.
    - Dos columnas en tableta.
    - Tres columnas cuando exista suficiente espacio.
+   - En tabletas, laptops y escritorio, evitar grandes márgenes exteriores que desperdicien ancho.
+   - Usar el ancho adicional para distribuir las secciones y tarjetas, no para estirar indiscriminadamente cada imagen o línea de texto.
 
 2. **La altura decide cuánto pueden crecer las imágenes.**
    - Una ventana baja no debe obligar a comprimir texto o botones.
-   - Solo se deben limitar imágenes y áreas visuales.
+   - Limitar la altura de las imágenes y otras áreas visuales; el contenido de texto puede continuar con desplazamiento vertical.
 
-3. **Las imágenes se controlan por sección.**
+3. **Conservar las proporciones de las fotografías.**
+   - No estirar ni deformar las imágenes al cambiar su tamaño.
+   - El CSS actual usa `object-fit: cover`, que conserva la proporción pero puede recortar la fotografía.
+   - Revisar cada recorte; cuando sea necesario mostrar la imagen completa, elegir una presentación que no la recorte, aceptando espacio libre dentro del contenedor si hiciera falta.
+
+4. **Las imágenes se controlan por sección.**
    - Los retratos necesitan límites distintos a los padecimientos.
    - Los tratamientos necesitan límites distintos a la galería.
    - Una regla global sobre todos los `.slot` sería demasiado rígida.
 
-4. **Cada cambio se prueba de forma aislada.**
+5. **Cada cambio se prueba de forma aislada.**
    - Se modifica una sección.
    - Se revisa en varios tamaños.
    - Se corrige antes de continuar.
@@ -74,7 +81,7 @@ El objetivo no es que toda la página quepa en una sola pantalla. El desplazamie
 ### Riesgos conocidos
 
 - Aplicar una altura fija a todos los `.slot` puede recortar demasiado las fotografías.
-- Cambiar `.app` a un ancho muy grande puede hacer que las imágenes ocupen toda la pantalla.
+- Aprovechar el ancho completo sin limitar por sección las imágenes puede hacer que estas dominen la pantalla.
 - Transformar el carrusel demasiado pronto puede producir tarjetas estrechas o texto ilegible.
 - Usar únicamente el ancho físico del dispositivo puede producir resultados inconsistentes en plegables.
 - Las reglas existentes de `.rail` no deben borrarse al agregar nuevas reglas.
@@ -94,6 +101,24 @@ La regla base de `.app` está en [clinica-dolor-jalisco.html:82](/C:/Dev/clinica
 
 La regla interior `.in` está en [clinica-dolor-jalisco.html:83](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:83) y conserva márgenes laterales seguros.
 
+### Criterio propuesto para tabletas y pantallas grandes
+
+El comportamiento descrito arriba es el **estado actual**, no el resultado deseado. La adaptación propuesta debe aprovechar el ancho de la ventana en tabletas, laptops y computadoras, evitando que `.app` quede como una columna angosta centrada con grandes franjas vacías a los lados.
+
+El ancho disponible se usaría para distribuir el contenido en columnas. Esto no significa que cada texto o fotografía deba estirarse a todo lo ancho: se pueden limitar las medidas internas de lectura y el tamaño de las imágenes, manteniendo el fondo y las secciones alineados con el ancho de pantalla.
+
+Para hacerlo, la propuesta debe reemplazar explícitamente el límite de `.app` de 768 px que se aplica desde 540 px ([clinica-dolor-jalisco.html:316](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:316)) por un contenedor que use el ancho disponible. El límite base de 480 px ([clinica-dolor-jalisco.html:82](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:82)) puede seguir limitando la página cuando la ventana es móvil; en pantallas mayores el contenedor debe crecer con la ventana, no quedarse en 768 px.
+
+También se deben revisar los límites independientes de 480 px de los elementos flotantes:
+
+- Barra fija `.bar`: [clinica-dolor-jalisco.html:269](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:269).
+- Contenedor del botón `.botwrap`: [clinica-dolor-jalisco.html:277](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:277).
+- Panel `.botpanel`: [clinica-dolor-jalisco.html:280](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:280).
+
+En tabletas, laptops y escritorio, esos elementos no deben quedar accidentalmente restringidos al ancho de móvil. Se adaptarán al ancho disponible y a las áreas seguras; su distribución debe seguir siendo cómoda y no cubrir el contenido. El fondo y las bandas pueden ocupar el ancho de pantalla, mientras los textos, tarjetas y fotografías se organizan por sección.
+
+Esta es una decisión propuesta para el trabajo futuro; **no se han modificado esas reglas en el HTML**.
+
 ### Media queries actuales
 
 | Condición | Línea | Comportamiento actual |
@@ -106,7 +131,7 @@ La regla interior `.in` está en [clinica-dolor-jalisco.html:83](/C:/Dev/clinica
 
 ### Interpretación
 
-La adaptación actual trata principalmente el ancho del contenedor y el carrusel de padecimientos. Las demás secciones todavía no tienen una adaptación equivalente basada en ancho y altura.
+La adaptación actual trata principalmente el ancho del contenedor y el carrusel de padecimientos. Además, el máximo de 768 px puede dejar márgenes cuando la ventana es más ancha. La propuesta deberá usar mejor el ancho restante y controlar las dimensiones de cada sección y fotografía por separado, considerando tanto ancho como altura.
 
 ## Secciones HTML y estilos CSS relevantes
 
@@ -195,10 +220,11 @@ La adaptación actual trata principalmente el ancho del contenedor y el carrusel
 ### Elementos flotantes
 
 - Barra fija: [clinica-dolor-jalisco.html:612](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:612).
-- CSS: [clinica-dolor-jalisco.html:269](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:269).
+- CSS y máximo actual de 480 px: [clinica-dolor-jalisco.html:269](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:269).
 - Botón Preguntas: [clinica-dolor-jalisco.html:618](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:618).
 - Panel del asistente: [clinica-dolor-jalisco.html:620](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:620).
-- CSS del asistente: [clinica-dolor-jalisco.html:277](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:277).
+- CSS de `.botwrap` y `.botpanel`, ambos con máximo actual de 480 px: [clinica-dolor-jalisco.html:277](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:277) y [clinica-dolor-jalisco.html:280](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:280).
+- En la propuesta se revisarán estos topes para pantallas grandes, incluyendo el ancho de la barra y el panel, sus posiciones y el espacio que reservan; no deben conservar accidentalmente dimensiones de móvil.
 
 ## Imágenes existentes
 
@@ -410,103 +436,107 @@ Elementos externos al flujo:
 
 ```text
 ┌──────────────────────────────┐
-│ Espacio exterior             │
-│ ┌────────────────────────┐   │
-│ │ Marca           Menú   │   │
-│ ├────────────────────────┤   │
-│ │ Texto │ Retrato        │   │
-│ ├────────┼───────────────┤   │
-│ │ Foto   │ Biografía     │   │
-│ │ doctor │ Credenciales  │   │
-│ ├────────┴───────────────┤   │
-│ │ Tarjeta │ Tarjeta      │   │
-│ │ Tarjeta │ Tarjeta      │   │
-│ ├────────────────────────┤   │
-│ │ Tratamiento 1 │ 2      │   │
-│ │ Tratamiento 3          │   │
-│ ├────────────┬───────────┤   │
-│ │ Consultorio│Formulario│   │
-│ ├────────────┴───────────┤   │
-│ │ Galería / Ubicaciones  │   │
-│ └────────────────────────┘   │
+│ Contenido usa el ancho visible│
+├──────────────────────────────┤
+│ Marca                 Menú   │
+├──────────────────────────────┤
+│ Texto    │ Retrato           │
+├──────────┼───────────────────┤
+│ Foto     │ Biografía         │
+│ doctor   │ Credenciales      │
+├──────────┴───────────────────┤
+│ Tarjeta    │ Tarjeta         │
+│ Tarjeta    │ Tarjeta         │
+├──────────────────────────────┤
+│ Tratamiento 1 │ Tratamiento 2│
+│ Tratamiento 3                │
+├───────────────┬──────────────┤
+│ Consultorio   │ Formulario   │
+├───────────────┴──────────────┤
+│ Galería / Ubicaciones        │
 └──────────────────────────────┘
 ```
 
-**Explicación:** `.app` puede alcanzar 768 px. La composición pasa a dos columnas en varias secciones. Las imágenes deben tener ancho limitado; no deben crecer porque el contenedor aumentó. En altura baja, se reducen las fotografías antes que el texto.
+**Explicación:** actualmente `.app` alcanza 768 px, pero la propuesta es aprovechar más el ancho visible de la tableta, no conservar franjas exteriores grandes. Las secciones pueden pasar a dos columnas. Los límites de tamaño se aplican a las imágenes, manteniendo sus proporciones; el texto conserva un ancho cómodo y puede seguir verticalmente. En una ventana baja se reducen las áreas de imagen, no el tamaño del texto ni de los botones.
 
 ### Tableta horizontal
 
 ```text
 ┌─────────────────────────────────────────┐
-│ Espacio exterior                        │
-│ ┌───────────────────────────────────┐   │
-│ │ Marca                    Menú     │   │
-│ ├───────────────────────────────────┤   │
-│ │ Texto de portada │ Retrato        │   │
-│ ├──────────────────┼────────────────┤   │
-│ │ Foto doctor      │ Biografía      │   │
-│ ├────────┬─────────┼────────────────┤   │
-│ │ Pad. 1 │ Pad. 2  │ Pad. 3         │   │
-│ │ Pad. 4 │ Pad. 5  │                │   │
-│ ├────────┴─────────┴────────────────┤   │
-│ │ Tratamiento 1 │ 2 │ 3             │   │
-│ ├────────────────┬──────────────────┤   │
-│ │ Consultorio    │ Formulario       │   │
-│ ├────────────────┴──────────────────┤   │
-│ │ Galería                         │   │
-│ ├─────────────────────────────────┤   │
-│ │ Ubicación 1 │ Ubicación 2       │   │
-│ └───────────────────────────────────┘   │
-└─────────────────────────────────────────┘
+│ Contenido usa el ancho disponible       │
+├─────────────────────────────────────────┤
+│ Marca                           Menú    │
+├─────────────────────────────────────────┤
+│ Texto de portada       │ Retrato        │
+├────────────────────────┼────────────────┤
+│ Foto doctor            │ Biografía      │
+├──────────┬─────────────┴────────────────┤
+│ Pad. 1   │ Pad. 2   │ Pad. 3             │
+│ Pad. 4   │ Pad. 5   │                    │
+├──────────┴───────────┴───────────────────┤
+│ Tratamiento 1      │ 2       │ 3         │
+├────────────────────┬─────────────────────┤
+│ Consultorio        │ Formulario          │
+├────────────────────┴─────────────────────┤
+│ Galería                                  │
+├──────────────────────────────────────────┤
+│ Ubicación 1           │ Ubicación 2      │
+└──────────────────────────────────────────┘
 ```
 
-**Explicación:** el ancho permite tres columnas en padecimientos y tratamientos. El contenedor sigue limitado. Las imágenes deben mantener altura moderada. Una ventana baja puede mostrar menos contenido por pantalla, pero no debe comprimir los textos.
+**Explicación:** el contenido aprovecha el ancho de la tableta horizontal y se distribuye en dos o tres columnas donde el texto siga siendo legible. No se agregan márgenes grandes a los lados. Las fotografías mantienen su proporción y reciben límites de tamaño por sección. Una ventana baja puede mostrar menos contenido por pantalla; se reducen las imágenes, no se comprimen textos o botones.
 
 ### Laptop
 
 ```text
 ┌──────────────────────────────────────────────┐
-│ Fondo exterior                                │
-│          ┌──────────────────────────┐         │
-│          │ Marca            Menú   │         │
-│          ├──────────────────────────┤         │
-│          │ Texto │ Retrato         │         │
-│          ├────────┼─────────────────┤         │
-│          │ Doctor │ Biografía      │         │
-│          ├────┬───┴─────────────────┤         │
-│          │ P1 │ P2 │ P3 │ P4 │ P5  │         │
-│          ├────┴────┴────┴────┴─────┤         │
-│          │ Trat. 1 │ 2 │ 3         │         │
-│          ├─────────┬────────────────┤         │
-│          │Consult. │ Formulario    │         │
-│          ├─────────┴────────────────┤         │
-│          │ Galería / Ubicaciones   │         │
-│          └──────────────────────────┘         │
-└──────────────────────────────────────────────┘
+│ Contenido ocupa el ancho disponible              │
+├──────────────────────────────────────────────────┤
+│ Marca                                   Menú     │
+├──────────────────────────────────────────────────┤
+│ Texto de portada             │ Retrato           │
+├──────────────────────────────┼───────────────────┤
+│ Foto doctor                  │ Biografía         │
+├───────────┬───────────┬──────┴───────────────────┤
+│ Pad. 1    │ Pad. 2    │ Pad. 3                   │
+│ Pad. 4    │ Pad. 5    │                          │
+├───────────┴───────────┴──────────────────────────┤
+│ Trat. 1             │ Trat. 2       │ Trat. 3    │
+├─────────────────────┼────────────────────────────┤
+│ Consultorio         │ Formulario                 │
+├─────────────────────┴────────────────────────────┤
+│ Galería / ubicaciones                             │
+└──────────────────────────────────────────────────┘
  [WhatsApp]                    [Preguntas]
 ```
 
-**Explicación:** el contenedor debe permanecer centrado y limitado. No conviene aumentar el ancho hasta 1920 px sin controlar las imágenes. Los retratos, tratamientos y ubicaciones deben usar alturas máximas específicas. En ventanas bajas se reduce la altura visual, no el tamaño del texto.
+**Explicación:** la laptop aprovecha el ancho de ventana y distribuye las secciones en columnas, sin dejar grandes franjas vacías a los lados. Las imágenes no se estiran para llenar cada columna: se mantienen proporcionales y se limita su tamaño visual. Si la ventana es baja, disminuye la altura de las imágenes; textos y botones conservan su tamaño, y la página sigue desplazándose verticalmente.
 
 ### Computadora de escritorio
 
 ```text
 ┌────────────────────────────────────────────────┐
-│                                                │
-│  Fondo exterior                         Fondo   │
-│             ┌────────────────────┐             │
-│             │ Contenido limitado │             │
-│             │ y centrado         │             │
-│             ├────────────────────┤             │
-│             │ Secciones en 2–3  │             │
-│             │ columnas           │             │
-│             │ Imágenes moderadas │             │
-│             └────────────────────┘             │
-│                                                │
+│ Contenido distribuido a lo ancho de la pantalla│
+├────────────────────────────────────────────────┤
+│ Encabezado                                     │
+├────────────────────────────────────────────────┤
+│ Hero: texto y botones       │ Retrato          │
+├─────────────────────────────┴──────────────────┤
+│ Doctor: foto       │ Biografía y credenciales  │
+├────────────────────────────────────────────────┤
+│ Padecimientos en cuadrícula                    │
+├────────────────────────────────────────────────┤
+│ Tratamientos en 2–3 columnas                   │
+├─────────────────────────────┬──────────────────┤
+│ Consultorio                 │ Formulario       │
+├─────────────────────────────┴──────────────────┤
+│ Galería y ubicaciones en cuadrícula            │
+├────────────────────────────────────────────────┤
+│ Preguntas frecuentes y pie                    │
 └────────────────────────────────────────────────┘
 ```
 
-**Explicación:** el ancho de escritorio no significa que las fotografías deban ocupar más espacio. El contenedor debe seguir limitado y centrado. Las imágenes pueden usar una altura máxima consistente, mientras el usuario continúa desplazándose verticalmente.
+**Explicación:** la página aprovecha el ancho de escritorio mediante bandas y cuadrículas. No se propone dejar una columna estrecha centrada con grandes márgenes vacíos. Las imágenes conservan su proporción y tienen límites para no dominar la pantalla. Las áreas de texto pueden organizarse en columnas de lectura cómodas. En pantallas bajas solo se reducen imágenes y áreas visuales; no se comprimen textos ni botones.
 
 ## Problemas pendientes
 
@@ -516,10 +546,12 @@ Elementos externos al flujo:
 4. El consultorio puede ocupar demasiada altura antes del formulario.
 5. La galería puede crecer más de lo necesario en pantallas grandes.
 6. Las ubicaciones pueden ocupar una superficie excesiva.
-7. El contenedor `.app` todavía puede ampliarse sin limitar todas sus imágenes.
-8. Las reglas de altura no están separadas por categoría.
-9. No existe una matriz final de pruebas para todas las combinaciones de ancho y alto.
-10. Los valores temporales de configuración deben reemplazarse antes de publicar.
+7. El máximo actual de 768 px para `.app` deja márgenes en ventanas más anchas y debe reemplazarse en la adaptación para aprovechar el ancho disponible.
+8. La barra fija, `.botwrap` y `.botpanel` tienen máximos propios de 480 px; deben adaptarse también en tabletas, laptops y escritorio.
+9. Las reglas de altura no están separadas por categoría.
+10. No existe una matriz final de pruebas para todas las combinaciones de ancho y alto.
+11. Los valores temporales de configuración deben reemplazarse antes de publicar.
+12. `object-fit: cover` puede recortar fotografías: hay que comprobar que el recorte sea aceptable o elegir una presentación que muestre la imagen completa.
 
 ## Estrategia en 20 horas
 
@@ -548,8 +580,10 @@ Elementos externos al flujo:
 
 - Ajustar únicamente el retrato principal.
 - Ajustar únicamente el retrato del doctor.
-- Limitar ancho y altura por media query.
+- Aprovechar el ancho disponible sin dejar márgenes exteriores grandes.
+- Limitar la altura visual en ventanas bajas.
 - Mantener proporción 4/5.
+- Confirmar que no haya deformación ni recortes importantes.
 - Probar en todas las dimensiones.
 
 **Entrega:** retratos controlados sin alterar el resto.
@@ -599,8 +633,9 @@ Elementos externos al flujo:
 - Limitar las fotos 16/10 de los hospitales.
 - Mantener una columna en móvil.
 - Usar dos columnas en pantallas amplias.
-- Revisar barra fija y botón Preguntas.
-- Comprobar el panel del asistente en ventanas bajas.
+- Revisar el máximo de 480 px de `.bar`, `.botwrap` y `.botpanel`.
+- Adaptar la barra fija, el botón flotante y el panel al ancho disponible en tabletas, laptops y escritorio.
+- Comprobar sus posiciones, áreas seguras y que no cubran contenido en ventanas bajas.
 
 **Entrega:** ubicaciones y controles flotantes estabilizados.
 
@@ -610,6 +645,8 @@ Elementos externos al flujo:
 - Revisar accesibilidad básica.
 - Confirmar que no haya desplazamiento horizontal accidental.
 - Confirmar que las imágenes no estén deformadas.
+- Confirmar que tabletas, laptops y escritorio aprovechen el ancho disponible.
+- Confirmar que las ventanas bajas reduzcan imágenes, no textos ni botones.
 - Confirmar que los botones sean fáciles de usar.
 - Verificar el estado final de Git.
 - Documentar los cambios realizados.
@@ -629,10 +666,14 @@ Después:
 
 1. Ajustar únicamente los retratos.
 2. Mantener proporción 4/5.
-3. Limitar ancho y altura por tamaño de pantalla.
-4. Probar el celular vertical primero.
-5. Probar plegable abierto.
-6. Probar tableta vertical y horizontal.
-7. Probar laptop.
-8. Probar una ventana baja.
-9. No continuar con otras secciones hasta confirmar que los retratos conservan el diseño.
+3. Aprovechar el ancho de pantalla sin márgenes exteriores grandes en dispositivos amplios.
+4. Limitar la altura visual de los retratos en ventanas bajas sin reducir textos o botones.
+5. Comprobar que la imagen no se estire ni se recorte de forma importante.
+6. Confirmar que `.app` no se limite a 768 px en pantallas amplias y que use el ancho disponible.
+7. En esa etapa inicial solo se prueban retratos; adaptar los máximos de `.bar`, `.botwrap` y `.botpanel` en la etapa específica de elementos flotantes.
+8. Probar el celular vertical primero.
+9. Probar plegable abierto.
+10. Probar tableta vertical y horizontal.
+11. Probar laptop.
+12. Probar una ventana baja.
+13. No continuar con otras secciones hasta confirmar que los retratos conservan el diseño.
