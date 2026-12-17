@@ -7,7 +7,7 @@
         {
             "type": "pwa-chrome",
             "request": "launch",
-            "name": "Cineseriescritics en Chrome",
+            "name": "Clinica-Dolor-Jalisco en Chrome",
             "url": "http://127.0.0.1:5501/clinica-dolor-jalisco.html",
             "webRoot": "${workspaceFolder}"
         }
