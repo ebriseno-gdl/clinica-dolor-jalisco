@@ -117,7 +117,7 @@ También se deben revisar los límites independientes de 480 px de los elementos
 
 En tabletas, laptops y escritorio, esos elementos no deben quedar accidentalmente restringidos al ancho de móvil. Se adaptarán al ancho disponible y a las áreas seguras; su distribución debe seguir siendo cómoda y no cubrir el contenido. El fondo y las bandas pueden ocupar el ancho de pantalla, mientras los textos, tarjetas y fotografías se organizan por sección.
 
-Esta es una decisión propuesta para el trabajo futuro; **no se han modificado esas reglas en el HTML**.
+Esta decisión ya fue aplicada: `.app` y los elementos flotantes dejaron de usar los límites estrechos en pantallas amplias. Las reglas se mantienen sujetas a pruebas finales en dispositivos reales.
 
 ### Media queries actuales
 
@@ -553,127 +553,202 @@ Elementos externos al flujo:
 11. Los valores temporales de configuración deben reemplazarse antes de publicar.
 12. `object-fit: cover` puede recortar fotografías: hay que comprobar que el recorte sea aceptable o elegir una presentación que muestre la imagen completa.
 
-## Estrategia en 20 horas
+## Registro de implementación realizada
 
-### Horas 1–2: preparación y respaldo
+### Registro de medición inicial
 
-- Crear una copia de seguridad del HTML.
-- Confirmar el estado de Git.
-- Registrar los tamaños de prueba.
-- Identificar los elementos que se modificarán.
-- Evitar cambios simultáneos en varias secciones.
+- Live Server respondió con estado HTTP 200 en `http://127.0.0.1:5501/clinica-dolor-jalisco.html`.
+- También respondió con estado HTTP 200 mediante `http://192.168.1.81:5501/clinica-dolor-jalisco.html`.
+- Se creó el respaldo [clinica-dolor-jalisco.respaldo-responsive.html](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.respaldo-responsive.html).
+- Se confirmó que el archivo principal no tuvo cambios al terminar la preparación.
+- Los límites confirmados antes del primer ajuste fueron:
+  - `.app`: máximo de 480 px y máximo de 768 px desde 540 px.
+  - `.rail`: carrusel móvil y cuadrícula desde 760 px.
+  - `.hero__photo .slot` y `#doctor .slot`: proporción 4/5 sin ancho máximo específico.
+  - `.bar`, `.botwrap` y `.botpanel`: máximo de 480 px.
+- La prueba del navegador integrado confirmó que la página abre correctamente, pero aplica una escala distinta al viewport solicitado. Por eso esas dimensiones no se usarán como mediciones finales hasta probar con las herramientas de tamaño del navegador o el dispositivo real.
+- El primer ajuste se limitará a los retratos y no alterará `.app`, `.rail`, tratamientos, consultorio, galería, ubicaciones ni elementos flotantes.
 
-**Entrega:** archivo respaldado y lista de pruebas.
+### Primer ajuste aplicado: retratos
 
-### Horas 3–4: medición inicial
+- Se añadió una media query desde 540 px en [clinica-dolor-jalisco.html:321](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:321).
+- El retrato principal y el retrato del doctor usan ahora:
+  - Ancho máximo de 420 px.
+  - Ancho adicional limitado por 44% de la altura de la ventana.
+  - Margen horizontal automático.
+- Se mantiene la proporción 4/5 definida en las imágenes.
+- El ajuste no modifica `.app`, `.rail`, tratamientos, consultorio, galería, ubicaciones ni elementos flotantes.
+- En la prueba integrada, los retratos quedaron limitados sin cambiar los tamaños de los `.slot` de padecimientos o tratamientos.
+- El contenedor `.app` se amplió posteriormente en el ajuste siguiente.
 
-- Abrir la página en celular vertical.
-- Abrirla en plegable cerrado y abierto.
-- Abrirla en tableta vertical y horizontal.
-- Abrirla en laptop y escritorio.
-- Registrar altura y ancho real del área visible.
-- Tomar capturas de las imágenes excesivas.
+### Segundo ajuste aplicado: ancho completo del contenedor
 
-**Entrega:** matriz inicial de problemas.
+- Desde 540 px, `.app` ahora usa `width: 100%` y `max-width: none`.
+- Se elimina el límite anterior de 768 px en tabletas, laptops y escritorio.
+- El ancho móvil sigue siendo el comportamiento base.
+- Los retratos, las cuadrículas y las secciones deben aprovechar el ancho disponible sin volver a centrar todo el contenido dentro de `.app`.
+- El límite de `.bar`, `.botwrap` y `.botpanel` continúa sin modificarse en esta etapa.
 
-### Horas 5–7: retratos
+### Tercer ajuste aplicado: portada, doctor y tratamientos
 
-- Ajustar únicamente el retrato principal.
-- Ajustar únicamente el retrato del doctor.
-- Aprovechar el ancho disponible sin dejar márgenes exteriores grandes.
-- Limitar la altura visual en ventanas bajas.
-- Mantener proporción 4/5.
-- Confirmar que no haya deformación ni recortes importantes.
-- Probar en todas las dimensiones.
+- Desde 760 px, la portada usa dos áreas principales: texto a la izquierda y retrato a la derecha.
+- Los botones de la portada pueden distribuirse en dos columnas.
+- Los distintivos se mantienen debajo de la composición principal.
+- Desde 760 px, el doctor usa una composición de dos columnas:
+  - Encabezado completo.
+  - Fotografía en la columna izquierda.
+  - Texto del doctor en la columna derecha.
+  - Credenciales debajo de las dos columnas.
+- Desde 760 px, los tratamientos forman dos columnas.
+- El tercer tratamiento continúa en una fila completa hasta que exista un ancho efectivo de 1100 px.
+- Desde 1100 px, los tres tratamientos pueden ocupar una fila de tres columnas.
+- Las proporciones de las imágenes no han cambiado.
+- Las pruebas actuales no muestran desbordamiento horizontal en móvil, plegable, tableta, laptop ni escritorio.
 
-**Entrega:** retratos controlados sin alterar el resto.
+### Cuarto ajuste aplicado: consultorio y formulario
 
-### Horas 8–10: padecimientos
+- Desde 760 px, la sección de primera consulta usa dos columnas:
+  - Encabezado completo arriba.
+  - Consultorio a la izquierda.
+  - Formulario a la derecha.
+- La fotografía conserva proporción 16/10.
+- Su altura utiliza `clamp(220px, 32vh, 380px)` y se limita a 180–220 px en ventanas con altura máxima de 700 px.
+- El ancho se deriva de la altura mediante la proporción 16/10, evitando estirarla o deformarla.
+- El formulario conserva campos completos, radios y botón sin comprimirlos.
 
-- Confirmar el carrusel en móvil.
-- Mantener la cuadrícula desde 760 px.
-- Revisar alturas de `.rail .slot`.
-- Ajustar la regla para ventanas bajas.
-- Verificar que el texto siga legible.
+### Ajuste aplicado: galería y ubicaciones
 
-**Entrega:** carrusel y cuadrícula estabilizados.
+- Desde 760 px, la sección de ubicaciones utiliza dos columnas.
+- Los encabezados y botones conservan su ancho completo dentro de cada ubicación.
+- Desde 760 px, la galería conserva dos columnas de composición y permite que el encabezado y el botón Instagram ocupen toda la sección.
+- Desde 1100 px, el grupo interno de imágenes puede usar tres columnas.
+- La primera fotografía conserva dos columnas dentro de la cuadrícula ampliada.
+- Las imágenes conservan sus proporciones 16/9 y 1/1.
 
-### Horas 11–12: tratamientos
+### Medición del ajuste de galería y ubicaciones
 
-- Controlar las tres imágenes 16/10.
-- Mantener una columna en móvil.
-- Aplicar dos columnas en tableta si corresponde.
-- Aplicar tres columnas en laptop.
-- Verificar que los pasos y notas no se compriman.
+- En celular y plegable cerrado/apilado no aparecen cambios en la cuadrícula interna ni desbordamiento.
+- En laptop, las ubicaciones quedan en dos columnas y no se detecta desbordamiento horizontal.
+- En escritorio, las ubicaciones quedan en dos columnas y la galería usa tres columnas internas.
+- La primera fotografía de la galería conserva proporción 16/9.
+- Las fotografías secundarias conservan proporción 1/1.
+- Esta medición se realizó antes de adaptar los máximos propios de la barra fija, el botón Preguntas y el panel del asistente.
 
-**Entrega:** tratamientos adaptados por ancho.
+### Ajuste aplicado: barra fija y asistente
 
-### Horas 13–14: consultorio y formulario
+- Desde 540 px, la barra fija `.bar` deja de usar el máximo de 480 px y ocupa el ancho disponible.
+- Desde 540 px, el contenedor `.botwrap` deja de usar el máximo de 480 px y mantiene el botón Preguntas alineado a la derecha.
+- Desde 540 px, el panel `.botpanel` usa como máximo 720 px y conserva 16 px libres a cada lado.
+- En móviles estrechos se mantienen las medidas actuales de 480 px.
+- La altura del panel continúa limitada por `78vh` y un máximo de 600 px.
+- El botón fijo, las áreas seguras y el espacio inferior del pie se conservan.
 
-- Limitar la fotografía del consultorio.
-- Mantenerla arriba del formulario en móvil.
-- Colocarla junto al formulario en pantallas amplias.
-- Comprobar que los campos sean cómodos.
-- Revisar el botón de WhatsApp y el texto de estado.
+### Medición de barra fija y asistente
 
-**Entrega:** consulta usable en todos los tamaños.
+- En tableta vertical y horizontal, la barra ocupa el ancho disponible.
+- En laptop y escritorio, la barra ocupa el ancho completo de `.app`.
+- El botón Preguntas permanece alineado a la derecha dentro de `.botwrap`.
+- El panel mantiene su posición inferior y no genera desbordamiento horizontal.
+- En laptop, el panel tiene máximo 720 px.
+- En escritorio, el panel tiene ancho 720 px y está centrado.
+- En ventanas bajas, el panel reduce su altura con `78vh` y mantiene visibles el encabezado y el formulario.
 
-### Horas 15–16: galería
+### Validación final aplicada
 
-- Mantener la imagen principal 16/9.
-- Mantener las imágenes secundarias 1/1.
-- Conservar dos columnas en móvil.
-- Revisar una posible tercera columna en escritorio.
-- Limitar la altura total de la galería.
+- Se probaron seis perfiles: celular vertical, plegable abierto, tableta horizontal, laptop, escritorio y laptop con altura baja.
+- Ninguno presentó desbordamiento horizontal.
+- El menú móvil abre y cierra correctamente.
+- El formulario genera el mensaje de WhatsApp esperado con nombre, zona, tiempo, intensidad y tipo de consulta.
+- La barra fija mantiene altura cercana a 69 px en todos los perfiles.
+- El botón flotante mantiene 48 px de altura y permanece alineado a la derecha.
+- El panel del asistente abre, tiene posición inferior y reduce su altura en ventanas bajas.
+- Las secciones mantienen las proporciones visuales configuradas.
+- La sección de opiniones aparece en la configuración actual porque contiene dos opiniones temporales; esto no es un defecto responsivo.
 
-**Entrega:** galería compacta y consistente.
+## Cómo quedó el HTML y sus reglas CSS
 
-### Horas 17–18: ubicaciones y elementos flotantes
+### Contenedor y ancho disponible
 
-- Limitar las fotos 16/10 de los hospitales.
-- Mantener una columna en móvil.
-- Usar dos columnas en pantallas amplias.
-- Revisar el máximo de 480 px de `.bar`, `.botwrap` y `.botpanel`.
-- Adaptar la barra fija, el botón flotante y el panel al ancho disponible en tabletas, laptops y escritorio.
-- Comprobar sus posiciones, áreas seguras y que no cubran contenido en ventanas bajas.
+- [clinica-dolor-jalisco.html](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html) conserva la estructura HTML existente y solo agrega distribución responsive mediante CSS.
+- Desde 540 px, `.app` usa `width: 100%` y `max-width: none` en [clinica-dolor-jalisco.html:316](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:316).
+- Ya no existe el límite de `.app` de 768 px en pantallas mayores.
+- `.in` conserva relleno lateral seguro basado en las áreas seguras del dispositivo.
+- `overflow-x: clip` continúa evitando desplazamiento horizontal accidental.
 
-**Entrega:** ubicaciones y controles flotantes estabilizados.
+### Media queries actuales
 
-### Horas 19–20: validación final
+| Condición | Ubicación | Resultado |
+|---|---:|---|
+| `prefers-reduced-motion: reduce` | [300](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:300) | Desactiva desplazamiento suave y algunas animaciones. |
+| `min-width: 540px` | [316](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:316) | Amplía `.app`, barra fija y contenedor de Preguntas; limita el panel del asistente a 720 px. |
+| Retratos desde 540 px | [337](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:337) | Limita los retratos principal y del doctor a 420 px y a `44vh`. |
+| `min-width: 760px` | [346](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:346) | Activa composición de dos columnas en hero, doctor, tratamientos, consulta, galería y ubicaciones. Convierte padecimientos en cuadrícula. |
+| `min-width: 1100px` | [460](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:460) | Usa tres columnas en tratamientos y tres columnas internas en la galería. |
+| `min-width: 760px and max-height: 700px` | [482](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html:482) | Reduce el consultorio y las imágenes de padecimientos en ventanas bajas. |
 
-- Repetir todas las pruebas.
-- Revisar accesibilidad básica.
-- Confirmar que no haya desplazamiento horizontal accidental.
-- Confirmar que las imágenes no estén deformadas.
-- Confirmar que tabletas, laptops y escritorio aprovechen el ancho disponible.
-- Confirmar que las ventanas bajas reduzcan imágenes, no textos ni botones.
-- Confirmar que los botones sean fáciles de usar.
-- Verificar el estado final de Git.
-- Documentar los cambios realizados.
+### Distribución por tamaño
 
-**Entrega:** página validada y lista para publicación.
+#### Celular vertical
+
+- Una sola columna.
+- Hero, doctor, tratamientos, consultorio, ubicaciones y FAQ permanecen apilados.
+- Padecimientos conservan carrusel horizontal.
+- Galería mantiene dos columnas internas.
+- Barra fija ocupa el ancho disponible.
+- Retratos conservan la proporción 4/5.
+
+#### Plegable cerrado
+
+- Se comporta como celular vertical.
+- Conserva una columna y carrusel horizontal.
+- El ancho efectivo sigue determinado por el ancho CSS visible.
+
+#### Plegable abierto y tableta vertical
+
+- Desde 760 px existe composición de dos columnas.
+- El hero muestra texto y retrato.
+- El doctor muestra fotografía, texto y credenciales distribuidos.
+- Los padecimientos usan cuadrícula.
+- Los tratamientos ocupan dos columnas.
+- El consultorio queda junto al formulario.
+- La galería conserva dos columnas principales.
+- Las ubicaciones pueden ocupar dos columnas.
+
+#### Tableta horizontal y laptop
+
+- Se aprovecha el ancho disponible sin máximo estrecho de 768 px.
+- El hero, doctor y consulta usan dos áreas principales.
+- Los padecimientos siguen en cuadrícula.
+- Los tratamientos usan dos columnas hasta alcanzar 1100 px efectivos.
+- La galería puede usar una cuadrícula amplia.
+- Las ubicaciones quedan lado a lado.
+- Las imágenes visuales tienen límites por sección y por altura.
+
+#### Laptop ancho y computadora de escritorio
+
+- El contenedor ocupa el ancho disponible.
+- Los tratamientos usan tres columnas desde 1100 px.
+- La galería usa tres columnas internas desde 1100 px.
+- El consultorio y el formulario siguen lado a lado.
+- Las ubicaciones quedan lado a lado.
+- La barra fija ocupa el ancho disponible.
+- El botón Preguntas permanece alineado a la derecha.
+- El panel del asistente tiene máximo de 720 px y queda centrado.
+
+### Comportamiento en ventanas bajas
+
+- No se comprimen tamaños de texto ni botones.
+- El desplazamiento vertical se conserva.
+- Los retratos están limitados por `44vh`.
+- El consultorio se reduce mediante `clamp(180px, 26vh, 220px)`.
+- Las imágenes de padecimientos usan `clamp(110px, 20vh, 160px)`.
+- El panel del asistente mantiene `78vh` como límite superior y 600 px como máximo.
 
 ## Próximo paso recomendado
 
-Antes de editar:
-
-1. Crear una copia de seguridad del HTML.
-2. Confirmar el estado actual de Git.
-3. Registrar el ancho y alto de las ventanas de prueba.
-4. Tomar capturas del estado actual.
-
-Después:
-
-1. Ajustar únicamente los retratos.
-2. Mantener proporción 4/5.
-3. Aprovechar el ancho de pantalla sin márgenes exteriores grandes en dispositivos amplios.
-4. Limitar la altura visual de los retratos en ventanas bajas sin reducir textos o botones.
-5. Comprobar que la imagen no se estire ni se recorte de forma importante.
-6. Confirmar que `.app` no se limite a 768 px en pantallas amplias y que use el ancho disponible.
-7. En esa etapa inicial solo se prueban retratos; adaptar los máximos de `.bar`, `.botwrap` y `.botpanel` en la etapa específica de elementos flotantes.
-8. Probar el celular vertical primero.
-9. Probar plegable abierto.
-10. Probar tableta vertical y horizontal.
-11. Probar laptop.
-12. Probar una ventana baja.
-13. No continuar con otras secciones hasta confirmar que los retratos conservan el diseño.
+- Validar el resultado actual en dispositivos reales: celular normal, plegable cerrado y abierto, tableta vertical y horizontal, laptop y monitor de escritorio.
+- Confirmar la distribución en ventanas bajas sin comprimir texto ni botones.
+- Revisar que las fotografías no tengan recortes visualmente molestos bajo `object-fit: cover`.
+- Confirmar el menú, el formulario de WhatsApp, la barra fija y el panel del asistente en cada tamaño.
+- Comparar el resultado con el respaldo [clinica-dolor-jalisco.respaldo-responsive.html](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.respaldo-responsive.html).
+- Después de la aprobación visual, reemplazar los valores temporales de configuración y publicar.

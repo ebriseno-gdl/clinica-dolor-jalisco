@@ -315,11 +315,125 @@
 
     @media (min-width: 540px) {
       .app {
-        max-width: 768px;
+        width: 100%;
+        max-width: none;
+      }
+
+      .bar,
+      .botwrap {
+        max-width: none;
+      }
+
+      .botwrap {
+        justify-content: flex-end;
+      }
+
+      .botpanel {
+        width: min(720px, calc(100% - 32px));
+        max-width: 720px;
+      }
+    }
+
+    /* responsive portraits */
+    @media (min-width: 540px) {
+      .hero__photo .slot,
+      #doctor .slot {
+        width: min(100%, 420px, 44vh);
+        margin-inline: auto;
       }
     }
 
     @media (min-width: 760px) {
+      .hero > .in:first-child {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 420px);
+        column-gap: clamp(24px, 4vw, 48px);
+        align-items: center;
+      }
+
+      .hero__logo,
+      .hero .eyebrow,
+      .hero__rule,
+      .hero h1,
+      .hero__sub,
+      .hero__cta {
+        grid-column: 1;
+      }
+
+      .hero__logo { grid-row: 1; }
+      .hero .eyebrow { grid-row: 2; }
+      .hero__rule { grid-row: 3; }
+      .hero h1 { grid-row: 4; }
+      .hero__sub { grid-row: 5; }
+      .hero__cta { grid-row: 6; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero__photo { grid-column: 2; grid-row: 1 / span 7; margin-top: 0; }
+      .hero .chips { grid-column: 1 / -1; grid-row: 7; }
+
+      .about {
+        grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+        align-items: start;
+        column-gap: clamp(24px, 4vw, 48px);
+      }
+
+      .about > .sec-head { grid-column: 1 / -1; }
+      .about > .slot { grid-column: 1; }
+      .about > div:not(.sec-head):not(.slot) { grid-column: 2; }
+      .about > .ledger { grid-column: 1 / -1; }
+
+      #tratamientos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        column-gap: clamp(16px, 3vw, 28px);
+      }
+
+      #tratamientos > .sec-head { grid-column: 1 / -1; }
+      #tratamientos > .treat { margin-bottom: 0; }
+      #tratamientos > .treat:last-child { grid-column: 1 / -1; }
+
+      #consulta > .in {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.82fr) minmax(360px, 1.18fr);
+        align-items: start;
+        column-gap: clamp(24px, 4vw, 48px);
+      }
+
+      #consulta > .in > .sec-head { grid-column: 1 / -1; }
+      #consulta > .in > .slot {
+        --consult-height: clamp(220px, 32vh, 380px);
+        width: min(100%, calc(var(--consult-height) * 1.6));
+        height: var(--consult-height);
+        margin-bottom: 0;
+        justify-self: start;
+        aspect-ratio: 16 / 10;
+      }
+      #consulta > .in > .form {
+        grid-column: 2;
+      }
+
+      #galeria {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(16px, 3vw, 24px);
+      }
+
+      #galeria > .gal {
+        grid-column: 1 / -1;
+      }
+
+      #galeria > .sec-head,
+      #galeria > p {
+        grid-column: 1 / -1;
+      }
+
+      #ubicaciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(16px, 3vw, 28px);
+      }
+
+      #ubicaciones > .sec-head { grid-column: 1 / -1; }
+
       .rail {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -343,7 +457,33 @@
       }
     }
 
+    @media (min-width: 1100px) {
+      #tratamientos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #tratamientos > .treat:last-child {
+        grid-column: auto;
+      }
+
+      #galeria {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #galeria .gal {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #galeria > .gal {
+        grid-column: 1 / -1;
+      }
+    }
+
     @media (min-width: 760px) and (max-height: 700px) {
+      #consulta > .in > .slot {
+        --consult-height: clamp(180px, 26vh, 220px);
+      }
+
       .rail .slot {
         height: clamp(110px, 20vh, 160px);
       }
