@@ -1,5 +1,21 @@
 # Plan de adaptación responsiva
 
+## Índice
+
+- [Objetivo](#objetivo)
+- [Filosofía general](#filosofía-general)
+- [Estado actual confirmado y conocido](#estado-actual-confirmado-y-conocido)
+- [Contenedor y reglas responsive actuales](#contenedor-y-reglas-responsive-actuales)
+- [Secciones HTML y estilos CSS relevantes](#secciones-html-y-estilos-css-relevantes)
+- [Imágenes existentes](#imágenes-existentes)
+- [Control de imágenes por sección](#control-de-imágenes-por-sección)
+- [Diagrama del orden actual de la página](#diagrama-del-orden-actual-de-la-página)
+- [Diagrama conceptual por tamaño de pantalla](#diagrama-conceptual-por-tamaño-de-pantalla)
+- [Problemas pendientes](#problemas-pendientes)
+- [Registro de implementación realizada](#registro-de-implementación-realizada)
+- [Cómo quedó el HTML y sus reglas CSS](#cómo-quedó-el-html-y-sus-reglas-css)
+- [Próximo paso recomendado](#próximo-paso-recomendado)
+
 ## Objetivo
 
 Adaptar gradualmente [clinica-dolor-jalisco.html](/C:/Dev/clinica-dolor-jalisco/clinica-dolor-jalisco.html) para:
@@ -664,6 +680,19 @@ Elementos externos al flujo:
 - El panel del asistente abre, tiene posición inferior y reduce su altura en ventanas bajas.
 - Las secciones mantienen las proporciones visuales configuradas.
 - La sección de opiniones aparece en la configuración actual porque contiene dos opiniones temporales; esto no es un defecto responsivo.
+
+### Corrección aplicada al desplazamiento del menú
+
+- El valor fijo `72px` se sustituyó por `--header-offset`, calculado como `60px + env(safe-area-inset-top)`.
+- Los destinos del menú usan `scroll-margin-top: 0` para no sumar una separación adicional al desplazamiento.
+- Los enlaces internos del menú se desplazan al `.sec-head` de cada sección, no al inicio del bloque completo con su padding.
+- Inicio conserva un desplazamiento directo a la parte superior.
+- Las secciones corregidas son doctor, padecimientos, tratamientos, consulta, opiniones, galería, ubicaciones y preguntas frecuentes.
+- Inicio no lleva margen adicional y conserva su comportamiento original.
+- En la prueba móvil, Doctor, Padecimientos y Tratamientos quedaron aproximadamente 17 px o menos debajo del encabezado fijo después de completar el desplazamiento suave.
+- Consulta y Ubicaciones quedaron a aproximadamente 60 px del borde superior, es decir, inmediatamente debajo del encabezado fijo.
+- Se confirmó que no existe desbordamiento horizontal durante el desplazamiento.
+- Los enlaces de las secciones no ocultan su título debajo del encabezado.
 
 ## Cómo quedó el HTML y sus reglas CSS
 
